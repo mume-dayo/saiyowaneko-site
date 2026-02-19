@@ -1,1 +1,741 @@
 <!-- とりま作っておかないと一生やる気起きないからrepoだけ作っとく -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>さいよわねこ</title>
+  <link rel="icon" href="./icon.webp">
+  <style>
+    @font-face {
+      font-family: 'Nyagaji';
+      src: url('./fonts/NYAGAJI.otf') format('opentype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nyagaji', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #b8e8f7 0%, #d6f0fa 30%, #eaf8fd 60%, #f8feff 100%);
+      color: #3a5f6f;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px 40px;
+      position: relative;
+    }
+
+    .logo-area {
+      display: inline-block;
+      position: relative;
+    }
+
+    .site-icon {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 28px rgba(77, 184, 216, 0.25);
+      margin-bottom: 16px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .site-title {
+      font-size: clamp(3rem, 8vw, 6rem);
+      color: #4db8d8;
+      text-shadow:
+        3px 3px 0 #fff,
+        -1px -1px 0 #fff,
+        1px -1px 0 #fff,
+        -1px 1px 0 #fff;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+    }
+
+    .site-subtitle {
+      font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+      color: #7ecde8;
+      margin-top: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .bubble {
+      position: fixed;
+      bottom: -80px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 28% 28%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 55%),
+        radial-gradient(circle at 65% 70%, rgba(180,230,248,0.18) 0%, rgba(255,255,255,0) 60%);
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: inset 0 0 8px rgba(255,255,255,0.2);
+      animation: float linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes float {
+      0%   { transform: translateY(0) scale(1);           opacity: 0; }
+      8%   { opacity: var(--bubble-opacity, 0.5); }
+      85%  { opacity: var(--bubble-opacity, 0.5); }
+      100% { transform: translateY(-115vh) scale(1.05);   opacity: 0; }
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .card {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-title .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .card.visible .card-title .char {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 8px 32px rgba(77, 184, 216, 0.12);
+      padding: 40px 44px;
+      margin-bottom: 32px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(77, 184, 216, 0.2);
+    }
+
+    .card-title {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: #4db8d8;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 1.2em;
+      background: linear-gradient(to bottom, #7ecde8, #4db8d8);
+      border-radius: 3px;
+    }
+
+    .card-text {
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      line-height: 1.9;
+      color: #4a7a8a;
+    }
+
+    .cmd-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: clamp(0.85rem, 1.8vw, 1rem);
+    }
+
+    .cmd-table th {
+      background: linear-gradient(90deg, #7ecde8, #a8dff0);
+      color: #fff;
+      padding: 10px 16px;
+      text-align: left;
+      font-weight: normal;
+    }
+
+    .cmd-table th:first-child { border-radius: 12px 0 0 0; }
+    .cmd-table th:last-child  { border-radius: 0 12px 0 0; }
+
+    .cmd-table td {
+      padding: 10px 16px;
+      color: #4a7a8a;
+      border-bottom: 1px solid rgba(180, 220, 235, 0.4);
+    }
+
+    .cmd-table tr:last-child td { border-bottom: none; }
+
+    .cmd-table tr:nth-child(even) td {
+      background: rgba(180, 230, 248, 0.12);
+    }
+
+    .cmd-table code {
+      background: rgba(77, 184, 216, 0.12);
+      color: #3a9db8;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: 'Nyagaji', monospace;
+      font-size: 0.95em;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 0 0 40px;
+    }
+
+    .hero-cat {
+      font-size: 5rem;
+      line-height: 1;
+      display: block;
+      animation: sway 3s ease-in-out infinite;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50%       { transform: rotate(3deg); }
+    }
+
+    .hero-desc {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: #6ec5e0;
+      margin-top: 0;
+      line-height: 1.8;
+    }
+
+    .btn-wrap {
+      text-align: center;
+      margin-top: 32px;
+    }
+
+    .btn-invite {
+      display: inline-block;
+      background: linear-gradient(135deg, #6ecfe8, #4db8d8);
+      color: #fff;
+      font-family: 'Nyagaji', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      padding: 14px 44px;
+      border-radius: 50px;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(77, 184, 216, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-invite:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 10px 28px rgba(77, 184, 216, 0.5);
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px;
+      color: #9ad5e8;
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .cmd-item {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(180, 220, 235, 0.5);
+      background: rgba(255,255,255,0.5);
+    }
+
+    .cmd-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+
+    .cmd-header:hover {
+      background: rgba(180, 230, 248, 0.25);
+    }
+
+    .cmd-header code {
+      background: rgba(77, 184, 216, 0.15);
+      color: #3a9db8;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-family: 'Nyagaji', monospace;
+      font-size: 1em;
+    }
+
+    .cmd-arrow {
+      color: #7ecde8;
+      font-size: 0.8rem;
+      transition: transform 0.3s ease;
+    }
+
+    .cmd-item.open .cmd-arrow {
+      transform: rotate(180deg);
+    }
+
+    .cmd-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+      padding: 0 20px;
+      color: #4a7a8a;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      border-top: 0px solid rgba(180, 220, 235, 0.4);
+    }
+
+    .cmd-item.open .cmd-body {
+      max-height: 300px;
+      padding: 12px 20px 16px;
+      border-top-width: 1px;
+    }
+
+    .cmd-sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px 14px;
+      border-top: 1px solid rgba(180, 220, 235, 0.4);
+    }
+
+    .cmd-sub-item {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(180, 220, 235, 0.35);
+      background: rgba(240, 250, 255, 0.6);
+    }
+
+    .cmd-sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.2s;
+    }
+
+    .cmd-sub-header:hover {
+      background: rgba(180, 230, 248, 0.2);
+    }
+
+    .cmd-sub-header code {
+      background: rgba(77, 184, 216, 0.12);
+      color: #3a9db8;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: 'Nyagaji', monospace;
+      font-size: 0.9em;
+    }
+
+    .cmd-sub-arrow {
+      color: #7ecde8;
+      font-size: 0.7rem;
+      transition: transform 0.3s ease;
+    }
+
+    .cmd-sub-item.open .cmd-sub-arrow {
+      transform: rotate(180deg);
+    }
+
+    .cmd-sub-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+      padding: 0 16px;
+      color: #4a7a8a;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      border-top: 0px solid rgba(180, 220, 235, 0.3);
+    }
+
+    .cmd-sub-item.open .cmd-sub-body {
+      max-height: 200px;
+      padding: 10px 16px 12px;
+      border-top-width: 1px;
+    }
+
+    .cmd-item.has-children.open .cmd-body {
+      max-height: 600px;
+      padding: 0;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="bubbles"></div>
+
+  <header>
+      <img src="./icon.webp" alt="さいよわねこ" class="site-icon">
+      <h1 class="site-title">さいよわねこ</h1>
+      <p class="site-subtitle">野生？のねこらしいさいよわねこ</p>
+  </header>
+
+  <main>
+
+    <div class="hero">
+      <p class="hero-desc">
+        さーばーに入れて遊んでね！
+      </p>
+      <div class="btn-wrap">
+        <a href="https://mumeidayo.com" class="btn-invite">さーばーに追加する</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">できること</h2>
+      <p class="card-text">
+        メンションされたらいろんな反応して可愛いよ！vcで曲流せるよ！色々できるよ！<br>あと何できるんだろ...<br>下の機能一覧みてね！
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">コマンド一覧</h2>
+      <div class="cmd-list">
+
+        
+        <div class="cmd-item">
+          <div class="cmd-header">
+            <code>へるぷ</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">このサイトのリンクを表示するよ！前まではこれでコマンド一覧が見れたんだけどね...</div>
+        </div>
+
+        <div class="cmd-item">
+          <div class="cmd-header">
+            <code>めいく</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">名言botのあの機能だよ！めいくcでカラフルになるよ！miqとmiqcでも同じだよ！</div>
+        </div>
+
+        <div class="cmd-item">
+          <div class="cmd-header">
+            <code>じーぴーてぃー</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">AIとおはなしできるよ！会話履歴が引き継がれてるからリセットしたいときは;session resetでね！</div>
+        </div>
+
+        <div class="cmd-item">
+          <div class="cmd-header">
+            <code>?gimg</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">プロンプトを入れるとpixaiで画像を生成してくれるよ！生成に少し時間がかかるよ！</div>
+        </div>
+
+        <div class="cmd-item">
+          <div class="cmd-header">
+            <code>あうあう</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">YouTubeで検索して一番上の動画を送ってくれるよ！「あうあうmp3」にするとmp3でダウンロードできるよ！</div>
+        </div>
+
+        <div class="cmd-item">
+          <div class="cmd-header">
+            <code>?ytdl</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">YouTubeやニコニコのURLを貼ると動画をダウンロードできるよ！「?mp3」にするとmp3でdlできるよ！</div>
+        </div>
+
+        <div class="cmd-item">
+          <div class="cmd-header">
+            <code>;snipe</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">消されたメッセージを見られるよ。件数指定もできるよ（;snipe 3みたいに）。編集版は「;snipe-edit」だよ！</div>
+        </div>
+
+        <div class="cmd-item has-children">
+          <div class="cmd-header">
+            <code>がちゃ系統</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">
+            <div class="cmd-sub-list">
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>おくすりがちゃ</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">1日1回サーバーごとに引けるガチャだよ。どんなお薬が出るかはお楽しみ！</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>おちんぎんがちゃ</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">1時間に1回引けるガチャ。どんぐりと数万円がランダムで出てくるよ！どのくらいもらえるかはお楽しみ！</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>せいへきがちゃ</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">いろんな人の癖がごちゃまぜになってるがちゃ！どんな癖が出るかはお楽しみ！</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>太もも</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">手首、太もも、いろんな体の部位がでるよ！決して自傷を推奨する機能じゃないからね！</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="cmd-item has-children">
+          <div class="cmd-header">
+            <code>vc系統</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">
+            <div class="cmd-sub-list">
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>m?join</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">今入ってるVCにbotを呼ぶよ！まずこれを使ってね。</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>m?play</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">YouTubeのURLで曲を流せるよ！プレイリストも対応してるよ。「m?p」でも使えるよ。</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>m?search</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">キーワードで検索して一番上の曲を流すよ！</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>m?skip</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">今流れてる曲をスキップして次の曲に進むよ！「m?s」でも使えるよ！<br>いろんな人がいる時は仲良く使ってね！</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>m?queue</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">現在の再生待ち？を表示するよ！「m?q」でも使えるよ！</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>m?stop</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">再生を止めるよ！</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>m?leave</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">botをVCから切断するよ。「m?dc」でも同じだよ！</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="cmd-item has-children">
+          <div class="cmd-header">
+            <code>残りの機能</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">
+            <div class="cmd-sub-list">
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>あばたー</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">useridでそのユーザーのあばたーを出すよ！</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>ゆーざーいんふぉ</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">メンションかユーザーidを入れてくれればそのユーザーの情報が見れるよ！<br> (例:ゆーざーいんふぉ 1472583747567353926)</div>
+              </div>
+
+              <div class="cmd-sub-item">
+                <div class="cmd-sub-header">
+                  <code>?google</code>
+                  <span class="cmd-sub-arrow">▼</span>
+                </div>
+                <div class="cmd-sub-body">ぐーぐる検索だよ！一番上の結果を持ってくるよ！</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">注意事項</h2>
+      <p class="card-text">
+        たまに死にます、むめーが鯖更新をサボったからです。<br>
+        たまにgpt機能が死にます、むめーがコードをサボったからです。<br>
+        たまにyoutubeの機能が死んでいます、むめーがcookieの更新をサボっているからです。
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">実装予定の機能</h2>
+      <div class="cmd-list">
+
+        <div class="cmd-item">
+          <div class="cmd-header">
+            <code>/panel</code>
+            <span class="cmd-arrow">▼</span>
+          </div>
+          <div class="cmd-body">管理者向けのパネルコマンド。サーバーごとに各コマンドの有効・無効を設定できるようにする予定だよ！</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    こぴーらいせんす 2025,2026 たぶんむめー<br>かいはつしゃ,discord @izqq
+  </footer>
+
+  <script>
+    document.querySelectorAll('.cmd-header').forEach(header => {
+      header.addEventListener('click', () => {
+        const item = header.parentElement;
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.cmd-item.open').forEach(el => el.classList.remove('open'));
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+
+    document.querySelectorAll('.cmd-sub-header').forEach(header => {
+      header.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = header.parentElement;
+        const isOpen = item.classList.contains('open');
+        header.closest('.cmd-sub-list').querySelectorAll('.cmd-sub-item.open').forEach(el => el.classList.remove('open'));
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+
+    document.querySelectorAll('.card-title').forEach(title => {
+      const text = title.textContent;
+      title.innerHTML = title.innerHTML.replace(
+        /([^\uFE0F\u200D\u2640-\u2642])/gu,
+        (char, _, offset) => {
+          if (char.trim() === '' && char !== ' ') return char;
+          return `<span class="char">${char}</span>`;
+        }
+      );
+      title.querySelectorAll('.char').forEach((span, i) => {
+        span.style.transitionDelay = (i * 0.10) + 's';
+      });
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.card').forEach(el => observer.observe(el));
+
+    const container = document.getElementById('bubbles');
+    const count = 40;
+
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement('div');
+      b.classList.add('bubble');
+
+      const size = Math.pow(Math.random(), 1.5) * 70 + 10;
+      const opacity = 0.15 + (size / 80) * 0.45;
+      const duration = 14 + (size / 80) * 10 + Math.random() * 6;
+      const drift = (Math.random() - 0.5) * 40;
+
+      b.style.width    = size + 'px';
+      b.style.height   = size + 'px';
+      b.style.left     = (Math.random() * 96) + 'vw';
+      b.style.bottom   = -(size) + 'px';
+      b.style.setProperty('--bubble-opacity', opacity);
+      b.style.animationDuration = duration + 's';
+      b.style.animationDelay    = (Math.random() * 20) + 's';
+      if (size > 50) b.style.filter = `blur(${(size - 50) * 0.04}px)`;
+
+      container.appendChild(b);
+    }
+  </script>
+
+</body>
+</html>
