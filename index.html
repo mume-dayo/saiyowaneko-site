@@ -70,26 +70,6 @@
       letter-spacing: 0.1em;
     }
 
-    .bubble {
-      position: fixed;
-      bottom: -80px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 28% 28%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 55%),
-        radial-gradient(circle at 65% 70%, rgba(180,230,248,0.18) 0%, rgba(255,255,255,0) 60%);
-      border: 1px solid rgba(255,255,255,0.35);
-      box-shadow: inset 0 0 8px rgba(255,255,255,0.2);
-      animation: float linear infinite;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    @keyframes float {
-      0%   { transform: translateY(0) scale(1);           opacity: 0; }
-      8%   { opacity: var(--bubble-opacity, 0.5); }
-      85%  { opacity: var(--bubble-opacity, 0.5); }
-      100% { transform: translateY(-115vh) scale(1.05);   opacity: 0; }
-    }
 
     main {
       position: relative;
@@ -395,11 +375,27 @@
     @media (max-width: 600px) {
       .card { padding: 28px 20px; }
     }
+
+    @media (max-width: 768px) {
+      .card {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(255, 255, 255, 0.88);
+      }
+      .card:hover {
+        transform: none;
+        box-shadow: 0 8px 32px rgba(77, 184, 216, 0.12);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+      .card-title .char { transition: none; }
+      .hero-cat { animation: none; }
+    }
   </style>
 </head>
 <body>
-
-  <div id="bubbles"></div>
 
   <header>
       <img src="./icon.webp" alt="さいよわねこ" class="site-icon">
@@ -727,29 +723,6 @@
 
     document.querySelectorAll('.card').forEach(el => observer.observe(el));
 
-    const container = document.getElementById('bubbles');
-    const count = 40;
-
-    for (let i = 0; i < count; i++) {
-      const b = document.createElement('div');
-      b.classList.add('bubble');
-
-      const size = Math.pow(Math.random(), 1.5) * 70 + 10;
-      const opacity = 0.15 + (size / 80) * 0.45;
-      const duration = 14 + (size / 80) * 10 + Math.random() * 6;
-      const drift = (Math.random() - 0.5) * 40;
-
-      b.style.width    = size + 'px';
-      b.style.height   = size + 'px';
-      b.style.left     = (Math.random() * 96) + 'vw';
-      b.style.bottom   = -(size) + 'px';
-      b.style.setProperty('--bubble-opacity', opacity);
-      b.style.animationDuration = duration + 's';
-      b.style.animationDelay    = (Math.random() * 20) + 's';
-      if (size > 50) b.style.filter = `blur(${(size - 50) * 0.04}px)`;
-
-      container.appendChild(b);
-    }
   </script>
 
 </body>
